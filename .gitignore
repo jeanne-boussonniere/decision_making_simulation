@@ -11,3 +11,6 @@ __pycache__
 
 # Violet Replays
 *.parquet
+
+# Results
+data/

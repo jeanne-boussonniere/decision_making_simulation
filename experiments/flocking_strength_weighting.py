@@ -9,9 +9,9 @@ import math
 
 ### CONSTANTS ###
 PATCHES = [
-    {"index": 0, "quality": 0.30, "pos": Vector2(200, 550), "radius": 150},  # red
-    {"index": 1, "quality": 0.60, "pos": Vector2(550, 375), "radius": 150},  # green
-    {"index": 2, "quality": 0.90, "pos": Vector2(200, 200), "radius": 37.5},  # blue
+    {"index": 0, "quality": 0.30, "pos": Vector2(150, 600), "radius": 112.5},  # black
+    {"index": 1, "quality": 0.60, "pos": Vector2(600, 375), "radius": 112.5},  # white
+    {"index": 2, "quality": 0.90, "pos": Vector2(178, 178), "radius": 28},  # brown
 ]
 BETA_Q = 0.3
 NOISE_SIGMA = 0.05
@@ -125,13 +125,13 @@ def change_opinion(agent,neighbours):
 df = (
     HeadlessSimulation(FlockingConfig(image_rotation=True, movement_speed=1, radius=50, fps_limit=0, duration=60*300))
     .spawn_obstacle(image_path="images/arena.png",x=375,y=375)
-    .spawn_site(image_path="images/red_circle.png",x=200,y=550)
-    .spawn_site(image_path="images/green_circle.png",x=550,y=375)
-    .spawn_site(image_path="images/blue_circle.png",x=200,y=200)
+    .spawn_site(image_path="images/black_circle.png",x=150,y=600)
+    .spawn_site(image_path="images/white_circle.png",x=600,y=375)
+    .spawn_site(image_path="images/brown_circle.png",x=178,y=178)
     .batch_spawn_agents(50, 
                         FlockingAgent, 
                         images=["images/triangle.png"]
                         )
     .run()
     )
-df.snapshots.write_csv(f"data/weighting_simulation_50.csv")
+df.snapshots.write_csv(f"../data/weighting_simulation.csv")
