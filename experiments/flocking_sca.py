@@ -83,6 +83,7 @@ class FlockingAgent(Agent[FlockingConfig]):
         change_opinion(self,neighbours)
 
         # We save the useful data for the CSV
+        self.save_data("tick", self.tick)
         self.save_data("opinion", self.opinion if self.opinion is not None else -1)
         self.save_data("quality",self.quality)
         self.save_data("rarity", self.rho)

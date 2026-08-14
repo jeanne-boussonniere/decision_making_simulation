@@ -39,6 +39,7 @@ class FlockingAgent(Agent[FlockingConfig]):
         neighbours = list(self.in_proximity_accuracy())
         change_opinion(self,neighbours)
         self.save_data("opinion", self.opinion if self.opinion is not None else -1)
+        self.save_data("tick", self.tick)
 
     def change_position(self):
         avoid = Vector2(0, 0)

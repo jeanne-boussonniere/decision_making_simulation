@@ -35,6 +35,7 @@ class FlockingAgent(Agent[FlockingConfig]):
             self.opinion = self.patch
 
         self.save_data("opinion", self.opinion if self.opinion is not None else -1)
+        self.save_data("tick", self.tick)
 
     def change_position(self):
         avoid = Vector2(0, 0)

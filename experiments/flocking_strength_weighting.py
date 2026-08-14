@@ -44,7 +44,8 @@ class FlockingAgent(Agent[FlockingConfig]):
         change_opinion(self,neighbours)
         self.save_data("opinion", self.opinion if self.opinion is not None else -1)
         self.save_data("neighbours", len(neighbours))
-
+        self.save_data("tick", self.tick)
+        
     def change_position(self):
         avoid = Vector2(0, 0)
         obstacles = list(self.obstacle_intersections(scale=2))
