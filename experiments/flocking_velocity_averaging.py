@@ -1,3 +1,10 @@
+"""
+Baseline: Velocity Averaging
+
+Robots average bearing directions of all neighbours with equal weight. 
+An agent's opinion is always the patch it is currently standing on. 
+"""
+
 from dataclasses import dataclass
 
 from vi import Agent, Simulation, HeadlessSimulation
@@ -9,9 +16,9 @@ import math
 
 ### CONSTANTS ###
 PATCHES = [
-    {"index": 0, "quality": 0.30, "pos": Vector2(150, 600), "radius": 112.5},  # black
-    {"index": 1, "quality": 0.60, "pos": Vector2(600, 375), "radius": 112.5},  # white
-    {"index": 2, "quality": 0.90, "pos": Vector2(178, 178), "radius": 28},  # brown
+    {"index": 0, "pos": Vector2(150, 600), "radius": 112.5},  # black
+    {"index": 1, "pos": Vector2(600, 375), "radius": 112.5},  # white
+    {"index": 2, "pos": Vector2(178, 178), "radius": 28},  # brown
 ]
 
 @dataclass
@@ -20,7 +27,6 @@ class FlockingConfig(Config): ...
 
 class FlockingAgent(Agent[FlockingConfig]): 
     def on_spawn(self):
-        # We initialize the agents
         self.tick = 0
         self.patch = None
         self.opinion = None
@@ -29,7 +35,6 @@ class FlockingAgent(Agent[FlockingConfig]):
     
     def update(self):
         self.tick += 1
-        # The agent identify on which patch it is and estimate its quality
         self.patch = detect_patch(self)
         if self.patch is not None:
             self.opinion = self.patch
@@ -60,13 +65,7 @@ class FlockingAgent(Agent[FlockingConfig]):
         else: 
             self.last_obs = None
 
-        # For the agents to not collide (they can be on top of each other in the simulation but it's not realistic)
         neighbours = list(self.in_proximity_accuracy())
-        # separation = Vector2(0, 0)
-        # for n, _ in neighbours:
-        #     diff = self.pos - n.pos
-        #     if 0 < diff.length() < 10:  
-        #         separation += diff.normalize() / diff.length()
 
         direction = Vector2(0,0)
         for n, _ in neighbours:
@@ -78,9 +77,6 @@ class FlockingAgent(Agent[FlockingConfig]):
         
         if direction.length() > 0 :
             self.move += direction.normalize()
-
-        # if separation.length() > 0:
-        #     self.move += separation.normalize() 
 
         if self.move.length() > 0:
             self.move = self.move.normalize() 
@@ -108,4 +104,4 @@ df = (
                         )
     .run()
     )
-df.snapshots.write_csv(f"../data/velocity_simulation.csv")
+df.snapshots.write_csv(f"data/velocity_simulation.csv")

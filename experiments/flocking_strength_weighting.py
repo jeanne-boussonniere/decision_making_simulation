@@ -1,3 +1,15 @@
+"""
+Baseline: Strength Weighting
+
+The robots might get their first opinion from the first patch they 
+encounter. Each agent estimates the quality of the patch it is committed to
+with a noisy Gaussian measurement, smoothed via an exponential moving
+average. For each opinion, the agent averages the quality
+reported by neighbours holding that opinion. If the one with the higher 
+average beats the agent's own quality estimate by more than WEIGHT_THRESHOLD, 
+the agent switches to it and adopts that averaged quality.
+"""
+
 from dataclasses import dataclass
 
 from vi import Agent, Simulation, HeadlessSimulation
@@ -23,7 +35,6 @@ class FlockingConfig(Config): ...
 
 class FlockingAgent(Agent[FlockingConfig]): 
     def on_spawn(self):
-        # We initialize the agents
         self.tick = 0
         self.patch = None
         self.opinion = None
@@ -33,7 +44,6 @@ class FlockingAgent(Agent[FlockingConfig]):
     
     def update(self):
         self.tick += 1
-        # The agent identify on which patch it is and estimate its quality
         self.patch = detect_patch(self)
         if self.patch is not None:
             if self.opinion is None : 
@@ -103,6 +113,8 @@ def measure_quality(agent):
     q_raw = random.gauss(true_q, NOISE_SIGMA)
     return BETA_Q*q_raw + (1-BETA_Q)*agent.quality
 
+# The agent changes its opinion if the highest weighted option quality 
+# exceeds own estimate by more than WEIGHT_THRESHOLD
 def change_opinion(agent,neighbours):
     opinions = [0]*3
     number = [0]*3
@@ -110,11 +122,11 @@ def change_opinion(agent,neighbours):
         if n.opinion is not None:
             opinions[n.opinion] += n.quality
             number[n.opinion] += 1
-    max = 0
+    max_weight = 0
     new_opinion = None
     for i in range(3):
-        if opinions[i] > max : 
-            max = opinions[i]
+        if opinions[i] > max_weight : 
+            max_weight = opinions[i]
             new_opinion = i
     new_quality = 0
     if new_opinion is not None :
@@ -135,4 +147,4 @@ df = (
                         )
     .run()
     )
-df.snapshots.write_csv(f"../data/weighting_simulation.csv")
+df.snapshots.write_csv(f"data/weighting_simulation.csv")

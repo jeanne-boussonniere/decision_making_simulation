@@ -1,3 +1,11 @@
+"""
+Baseline: Quorum Sensing
+
+The robots might get their first opinion from the first patch they 
+encounter. Then they may change their opinion if more than 60% of 
+their neighbours share the same opinion.
+"""
+
 from dataclasses import dataclass
 
 from vi import Agent, Simulation, HeadlessSimulation
@@ -9,9 +17,9 @@ import math
 
 ### CONSTANTS ###
 PATCHES = [
-    {"index": 0, "quality": 0.30, "pos": Vector2(150, 600), "radius": 112.5},  # black
-    {"index": 1, "quality": 0.60, "pos": Vector2(600, 375), "radius": 112.5},  # white
-    {"index": 2, "quality": 0.90, "pos": Vector2(178, 178), "radius": 28},  # brown
+    {"index": 0, "pos": Vector2(150, 600), "radius": 112.5},  # black
+    {"index": 1, "pos": Vector2(600, 375), "radius": 112.5},  # white
+    {"index": 2, "pos": Vector2(178, 178), "radius": 28},  # brown
 ]
 QUORUM_THRESHOLD = 0.6
 
@@ -20,9 +28,7 @@ class FlockingConfig(Config): ...
 
 
 class FlockingAgent(Agent[FlockingConfig]): 
-    # spawn_index = 0
     def on_spawn(self):
-        # We initialize the agents
         self.tick = 0
         self.patch = None
         self.opinion = None
@@ -31,7 +37,6 @@ class FlockingAgent(Agent[FlockingConfig]):
     
     def update(self):
         self.tick += 1
-        # The agent identify on which patch it is and estimate its quality
         self.patch = detect_patch(self)
         if self.patch is not None:
             if self.opinion is None : 
@@ -92,26 +97,27 @@ def detect_patch(agent):
             return p["index"]
     return None
 
+# The agent changes its opinion if more than 60% of its neighbours share the same opinion
 def change_opinion(agent,neighbours):
     opinions = [0]*3
     for n,_ in neighbours : 
         if n.opinion is not None:
             opinions[n.opinion] += 1
-    max = 0
+    max_votes = 0
     new_opinion = None
     for i in range(3):
-        if opinions[i] > max : 
-            max = opinions[i]
+        if opinions[i] > max_votes : 
+            max_votes = opinions[i]
             new_opinion = i
     if len(neighbours) > 0:
-        quorum = max/len(neighbours)
+        quorum = max_votes/len(neighbours)
     else : 
         quorum = 0
     if quorum != 0 and quorum > QUORUM_THRESHOLD and new_opinion != agent.opinion :
         agent.opinion = new_opinion
 
-
-df = (
+for i in range(30):
+    df = (
     HeadlessSimulation(FlockingConfig(image_rotation=True, movement_speed=1, radius=50, fps_limit=0, duration=60*300))
     .spawn_obstacle(image_path="images/arena.png",x=375,y=375)
     .spawn_site(image_path="images/black_circle.png",x=150,y=600)
@@ -123,4 +129,4 @@ df = (
                         )
     .run()
     )
-df.snapshots.write_csv(f"../data/quorum_simulation.csv")
+    df.snapshots.write_csv(f"data/quorum_simulation_{i}.csv")

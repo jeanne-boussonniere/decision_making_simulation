@@ -1,3 +1,15 @@
+"""
+Scarcity Cascade Algorithm (SCA) 
+ 
+Agents build authority from rare, high-quality opinions and recruit neighbours by biasing their movements.
+Each tick the agent does the following:
+  1. Patch detection & quality estimate  
+  2. Neighbour buffer & rarity           
+  3. Cascade & authority                 
+  4. Neighbour data exchange
+  5. Velocity bias and opinion switch                     
+"""
+
 from dataclasses import dataclass
 
 from vi import Agent, Simulation, HeadlessSimulation
@@ -30,7 +42,6 @@ class FlockingConfig(Config): ...
 
 class FlockingAgent(Agent[FlockingConfig]): 
     def on_spawn(self):
-        # We initialize the agents
         self.tick = 0
         self.patch = None
         self.opinion = None     
@@ -82,7 +93,6 @@ class FlockingAgent(Agent[FlockingConfig]):
         
         change_opinion(self,neighbours)
 
-        # We save the useful data for the CSV
         self.save_data("tick", self.tick)
         self.save_data("opinion", self.opinion if self.opinion is not None else -1)
         self.save_data("quality",self.quality)
@@ -92,7 +102,6 @@ class FlockingAgent(Agent[FlockingConfig]):
         self.save_data("neighbours", len(self.buffer))
 
     def change_position(self):
-        # Step 5 : The velocity bias is calculated and applied to the agent after taking obstacle avoidance into account
         self.avoid = Vector2(0, 0)
         obstacles = list(self.obstacle_intersections(scale=2))
 
@@ -198,7 +207,7 @@ def measure_bias(agent, neighbours):
         return ETA_ADOPT*sum.normalize()
     return Vector2(0,0)
 
-# The agent changes its opinion if one of its neighbour has a high authority compared to its one
+# The agent changes its opinion if one of its neighbour has a higher authority and quality than him 
 def change_opinion(agent,neighbours):
     max_A = 0
     new_opinion = None
@@ -219,15 +228,15 @@ def change_opinion(agent,neighbours):
 
 df = (
     Simulation(FlockingConfig(image_rotation=True, movement_speed=1, radius=50, fps_limit=60, duration=60*300))
-    .spawn_obstacle(image_path="../images/arena.png",x=375,y=375)
-    .spawn_site(image_path="../images/yellow_floor.jpg",x=375,y=375)
-    .spawn_site(image_path="../images/white_circle.png",x=600,y=375)
-    .spawn_site(image_path="../images/black_circle.png",x=150,y=600)
-    .spawn_site(image_path="../images/brown_circle.png",x=178,y=178)
+    .spawn_obstacle(image_path="images/arena.png",x=375,y=375)
+    .spawn_site(image_path="images/yellow_floor.jpg",x=375,y=375)
+    .spawn_site(image_path="images/white_circle.png",x=600,y=375)
+    .spawn_site(image_path="images/black_circle.png",x=150,y=600)
+    .spawn_site(image_path="images/brown_circle.png",x=178,y=178)
     .batch_spawn_agents(50, 
                         FlockingAgent, 
-                        images=["../images/triangle.png"]
+                        images=["images/triangle.png"]
                         )
     .run()
     )
-df.snapshots.write_csv(f"../data/violet_simulation.csv")
+df.snapshots.write_csv(f"data/sca_simulation.csv")
